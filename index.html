@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello World | Premium UI</title>
-    <meta name="description" content="A beautiful and modern hello world page featuring glassmorphism and smooth animations.">
+    <title>Hello World | Particle UI</title>
+    <meta name="description" content="A beautiful and modern hello world page featuring particle text.">
     <!-- Google Fonts: Outfit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&display=swap" rel="stylesheet">
     
     <style>
         :root {
@@ -37,13 +37,12 @@
             justify-content: center;
             overflow: hidden;
             position: relative;
-            /* 3D 원근감 설정 */
             perspective: 1200px;
+            /* 클릭 시 파란색 하이라이트 방지 */
+            -webkit-tap-highlight-color: transparent; 
         }
 
-        /* -----------------------
-           Animated Background Orbs 
-           ----------------------- */
+        /* 배경 구체 (Orbs) */
         .orb {
             position: absolute;
             border-radius: 50%;
@@ -87,15 +86,12 @@
             66% { transform: translate(-30px, 30px) scale(0.9); }
         }
 
-        /* -----------------------
-           Glassmorphism Card 
-           ----------------------- */
+        /* Glassmorphism 카드 */
         .card-wrapper {
             position: relative;
             z-index: 10;
             padding: 1px;
             border-radius: 28px;
-            /* 테두리 그라디언트 효과를 위한 래퍼 */
             background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.05) 100%);
             transform-style: preserve-3d;
             will-change: transform;
@@ -110,109 +106,37 @@
             padding: 4.5rem 5rem;
             text-align: center;
             box-shadow: 0 30px 60px -15px rgba(0,0,0,0.6);
-            /* z축 이동을 통해 3D 입체감 부여 */
             transform: translateZ(60px);
             display: flex;
             flex-direction: column;
             align-items: center;
+            user-select: none;
         }
 
         .greeting {
             font-size: 1.1rem;
             font-weight: 300;
             color: var(--text-sub);
-            margin-bottom: 0.5rem;
+            margin-bottom: 2rem;
             letter-spacing: 6px;
             text-transform: uppercase;
         }
 
-        .title {
-            font-size: 6rem;
-            font-weight: 800;
-            background: linear-gradient(to right, #ffffff, #a5b4fc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 2.5rem;
-            line-height: 1.1;
-            filter: drop-shadow(0 0 40px rgba(165, 180, 252, 0.4));
-            transition: all 0.5s ease;
-        }
-
-        /* -----------------------
-           Interactive Button 
-           ----------------------- */
-        .interactive-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: white;
-            padding: 1.2rem 3rem;
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.2rem;
-            font-weight: 600;
-            border-radius: 50px;
+        /* 파티클 캔버스 */
+        #particleCanvas {
+            width: 500px;
+            height: 250px;
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        /* 버튼 호버 시 빛나는 효과 */
-        .interactive-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
-            transition: left 0.7s ease;
-        }
-
-        .interactive-btn:hover {
-            background: rgba(255, 255, 255, 0.15);
-            transform: translateY(-3px) translateZ(20px);
-            box-shadow: 0 15px 30px -10px rgba(255,255,255,0.4);
-            border-color: rgba(255, 255, 255, 0.4);
-        }
-
-        .interactive-btn:hover::before {
-            left: 100%;
-        }
-
-        .interactive-btn:active {
-            transform: translateY(0px) translateZ(10px);
-        }
-
-        /* -----------------------
-           Sparkles Animation 
-           ----------------------- */
-        .sparkle {
-            position: absolute;
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background-color: white;
-            pointer-events: none;
-            z-index: 100;
-            opacity: 0;
-            animation: sparkle-anim 1s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
-            box-shadow: 0 0 10px 2px rgba(255,255,255,0.8);
-        }
-
-        @keyframes sparkle-anim {
-            0% { transform: scale(0) translate(0, 0); opacity: 1; }
-            100% { transform: scale(1.2) translate(var(--tx), var(--ty)); opacity: 0; }
+            filter: drop-shadow(0 0 15px rgba(165, 180, 252, 0.4));
         }
 
         @media (max-width: 768px) {
-            .title {
-                font-size: 4rem;
-            }
             .card {
                 padding: 3rem 2rem;
+            }
+            #particleCanvas {
+                width: 350px;
+                height: 180px;
             }
             .orb-1 { width: 300px; height: 300px; }
             .orb-2 { width: 350px; height: 350px; }
@@ -220,26 +144,18 @@
     </style>
 </head>
 <body>
-    <!-- Background Blurs -->
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
 
-    <!-- Main Container -->
     <div class="card-wrapper" id="cardWrapper">
         <div class="card">
-            <p class="greeting">Next Generation Design</p>
-            <h1 class="title">HELLO<br>WORLD</h1>
-            <button class="interactive-btn" id="magicBtn">
-                <span>Click for Magic</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-                </svg>
-            </button>
+            <p class="greeting">Interactive Area (Click Below!)</p>
+            <!-- 캔버스가 텍스트 모양을 대신합니다 -->
+            <canvas id="particleCanvas"></canvas>
         </div>
     </div>
 
-    <!-- Interactions -->
     <script>
         // -----------------------
         // 1. 3D Card Hover Effect
@@ -251,15 +167,12 @@
             if(requestAnimationFrameId) cancelAnimationFrame(requestAnimationFrameId);
             
             requestAnimationFrameId = requestAnimationFrame(() => {
-                const xAxis = (window.innerWidth / 2 - e.pageX) / 30;
-                const yAxis = (window.innerHeight / 2 - e.pageY) / 30;
-                
-                // 마우스 위치에 따라 3D 회전 적용
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
                 wrapper.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
             });
         });
 
-        // 마우스가 화면을 벗어나면 원래대로 돌아오기
         document.addEventListener('mouseleave', () => {
             wrapper.style.transform = `rotateY(0deg) rotateX(0deg)`;
             wrapper.style.transition = `transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)`;
@@ -270,62 +183,157 @@
         });
 
         // -----------------------
-        // 2. Button Click Interactions
+        // 2. Particle Text Logic
         // -----------------------
-        const magicBtn = document.getElementById('magicBtn');
-        const title = document.querySelector('.title');
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        
+        // 고해상도 렌더링을 위해 캔버스 픽셀 크기를 CSS 해상도와 분리
+        canvas.width = 500;
+        canvas.height = 250;
 
-        magicBtn.addEventListener('click', (e) => {
-            // "Hello World" 텍스트와 색상 일시 변경
-            const originalText = title.innerHTML;
-            title.innerHTML = 'AWESOME<br>DESIGN';
-            title.style.background = 'linear-gradient(to right, #f093fb, #f5576c)';
-            title.style.webkitBackgroundClip = 'text';
-            title.style.filter = 'drop-shadow(0 0 50px rgba(245, 87, 108, 0.6))';
-            
-            // 2초 후 원상복구
-            setTimeout(() => {
-                title.innerHTML = originalText;
-                title.style.background = 'linear-gradient(to right, #ffffff, #a5b4fc)';
-                title.style.webkitBackgroundClip = 'text';
-                title.style.filter = 'drop-shadow(0 0 40px rgba(165, 180, 252, 0.4))';
-            }, 2000);
+        let particlesArray = [];
+        let clickPos = { x: null, y: null, active: false };
 
-            // 마우스 클릭 위치에 스파클(파티클) 효과 생성
-            for(let i = 0; i < 20; i++) {
-                createSparkle(e.clientX, e.clientY);
+        class Particle {
+            constructor(x, y) {
+                // 시작 시 화면 여기저기서 흩어졌다가 모이는 효과
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.originX = x;
+                this.originY = y;
+                this.size = 2.5; // 파티클 입자 크기
+                
+                // 마우스 클릭 시 가해지는 속도 벡터
+                this.vx = (Math.random() - 0.5) * 10;
+                this.vy = (Math.random() - 0.5) * 10;
+                
+                // 각 입자마다 약간씩 다른 복원력을 주어 자연스러운 모션 생성
+                this.ease = 0.05 + Math.random() * 0.05;
+                // 마찰력 (속도가 서서히 줄어들게 함)
+                this.friction = 0.88;
+                
+                // 색상 (x좌표에 따른 그라데이션)
+                const ratio = x / canvas.width;
+                const r = 255 - Math.floor(ratio * 30);
+                const g = 255 - Math.floor(ratio * 30);
+                const b = 255;
+                this.color = `rgb(${r}, ${g}, ${b})`;
             }
+
+            update() {
+                // 사용자가 캔버스를 클릭했을 때 폭발(Scatter)하는 힘 적용
+                if (clickPos.active) {
+                    let dx = this.x - clickPos.x;
+                    let dy = this.y - clickPos.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    const maxDist = 200; // 타격 반경 폭
+
+                    if (distance < maxDist) {
+                        const force = (maxDist - distance) / maxDist;
+                        // 클릭 위치로부터 멀어지는 방향으로 속도 증가 (폭발 효과)
+                        this.vx += (dx / distance) * force * 50;
+                        this.vy += (dy / distance) * force * 50;
+                    }
+                }
+
+                // 원래 자기 자리(글자의 형태)로 되돌아가려는 복원력
+                let dxHome = this.originX - this.x;
+                let dyHome = this.originY - this.y;
+                
+                this.vx += dxHome * this.ease;
+                this.vy += dyHome * this.ease;
+
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+
+                this.x += this.vx;
+                this.y += this.vy;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                // 원형보다는 사각 형태로 그리는 것이 성능에 좋음 (fillRect)
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+            }
+        }
+
+        // 오프스크린에 글자를 먼저 쓰고, 픽셀 데이터를 분석하여 파티클 생성
+        function initParticles() {
+            particlesArray = [];
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = "white";
+            ctx.font = "900 85px 'Outfit', sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("HELLO", canvas.width/2, canvas.height/2 - 45);
+            ctx.fillText("WORLD", canvas.width/2, canvas.height/2 + 45);
+
+            // 그려진 글자의 픽셀 데이터 얻기
+            const textCoordinates = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            // 분석 후 화면을 다시 비움
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // step이 작을수록 파티클 밀도가 높아짐 (디테일 상승)
+            const step = 4;
+            
+            for(let y = 0; y < canvas.height; y += step) {
+                for(let x = 0; x < canvas.width; x += step) {
+                    const index = (y * canvas.width + x) * 4;
+                    // 알파값(투명도)이 존재하는(글자가 그려진) 픽셀만 파티클 화
+                    const alpha = textCoordinates.data[index + 3];
+                    if (alpha > 128) {
+                        particlesArray.push(new Particle(x, y));
+                    }
+                }
+            }
+        }
+
+        // 애니메이션 루프 주기
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for(let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            
+            // 한 프레임에만 힘을 가하고 폭발 트리거를 끎
+            clickPos.active = false;
+            
+            requestAnimationFrame(animate);
+        }
+
+        // 폰트가 로드된 후 (글꼴이 적용된 상태로) 캔버스 측정 및 애니메이션 시작
+        document.fonts.ready.then(() => {
+            initParticles();
+            animate();
         });
 
-        function createSparkle(x, y) {
-            const sparkle = document.createElement('div');
-            sparkle.classList.add('sparkle');
-            
-            // 생성되는 스파클의 랜덤 색상
-            const colors = ['#ffffff', '#00f2fe', '#f5576c', '#a5b4fc'];
-            sparkle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-            
-            // 360도 전방향으로 랜덤하게 퍼지는 벡터 계산
-            const angle = Math.random() * Math.PI * 2;
-            const velocity = 80 + Math.random() * 100;
-            const tx = Math.cos(angle) * velocity;
-            const ty = Math.sin(angle) * velocity;
-            
-            // 클릭 위치로 초기화
-            sparkle.style.left = x + 'px';
-            sparkle.style.top = y + 'px';
-            
-            // CSS 변수로 확산 이동 거리 전달
-            sparkle.style.setProperty('--tx', `${tx}px`);
-            sparkle.style.setProperty('--ty', `${ty}px`);
-            
-            document.body.appendChild(sparkle);
-            
-            // 애니메이션 종료 시간(1초)에 맞춰 요소 삭제
-            setTimeout(() => {
-                sparkle.remove();
-            }, 1000);
+        // -----------------------
+        // 마우스 및 터치 클릭 이벤트 연결
+        // -----------------------
+        function triggerExplosion(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            // 화면상 크기와 내부 해상도의 비율 계산
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            clickPos.x = (clientX - rect.left) * scaleX;
+            clickPos.y = (clientY - rect.top) * scaleY;
+            clickPos.active = true;
         }
+
+        canvas.addEventListener('mousedown', (e) => {
+            triggerExplosion(e.clientX, e.clientY);
+        });
+
+        // 모바일 기기에서의 터치 처리
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault(); 
+            triggerExplosion(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+
     </script>
 </body>
 </html>
