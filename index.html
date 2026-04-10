@@ -38,11 +38,9 @@
             overflow: hidden;
             position: relative;
             perspective: 1200px;
-            /* 클릭 시 파란색 하이라이트 방지 */
             -webkit-tap-highlight-color: transparent; 
         }
 
-        /* 배경 구체 (Orbs) */
         .orb {
             position: absolute;
             border-radius: 50%;
@@ -52,33 +50,9 @@
             z-index: 1;
         }
 
-        .orb-1 {
-            width: 450px;
-            height: 450px;
-            background: var(--primary-gradient);
-            top: -150px;
-            left: -150px;
-        }
-
-        .orb-2 {
-            width: 500px;
-            height: 500px;
-            background: var(--secondary-gradient);
-            bottom: -150px;
-            right: -100px;
-            animation-delay: -8s;
-        }
-
-        .orb-3 {
-            width: 300px;
-            height: 300px;
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            animation-delay: -4s;
-            opacity: 0.4;
-        }
+        .orb-1 { width: 450px; height: 450px; background: var(--primary-gradient); top: -150px; left: -150px; }
+        .orb-2 { width: 500px; height: 500px; background: var(--secondary-gradient); bottom: -150px; right: -100px; animation-delay: -8s; }
+        .orb-3 { width: 300px; height: 300px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: -4s; opacity: 0.4; }
 
         @keyframes float {
             0%, 100% { transform: translate(0, 0) scale(1); }
@@ -86,7 +60,6 @@
             66% { transform: translate(-30px, 30px) scale(0.9); }
         }
 
-        /* Glassmorphism 카드 */
         .card-wrapper {
             position: relative;
             z-index: 10;
@@ -122,7 +95,6 @@
             text-transform: uppercase;
         }
 
-        /* 파티클 캔버스 */
         #particleCanvas {
             width: 500px;
             height: 250px;
@@ -130,16 +102,63 @@
             filter: drop-shadow(0 0 15px rgba(165, 180, 252, 0.4));
         }
 
+        /* ----- 새롭게 추가된 날짜, 시간, 위치 바 ----- */
+        .info-widget {
+            position: absolute;
+            bottom: 30px;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 25px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 30px -5px rgba(0,0,0,0.3);
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-weight: 300;
+            letter-spacing: 1px;
+            animation: fadeIn 2s ease forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-separator {
+            width: 1px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .info-icon {
+            margin-right: 6px;
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+
         @media (max-width: 768px) {
-            .card {
-                padding: 3rem 2rem;
-            }
-            #particleCanvas {
-                width: 350px;
-                height: 180px;
-            }
+            .card { padding: 3rem 2rem; }
+            #particleCanvas { width: 350px; height: 180px; }
             .orb-1 { width: 300px; height: 300px; }
             .orb-2 { width: 350px; height: 350px; }
+            .info-widget {
+                flex-direction: column;
+                gap: 10px;
+                padding: 15px 25px;
+                border-radius: 20px;
+                bottom: 20px;
+                text-align: center;
+            }
+            .info-separator {
+                width: 50%;
+                height: 1px;
+            }
         }
     </style>
 </head>
@@ -150,15 +169,58 @@
 
     <div class="card-wrapper" id="cardWrapper">
         <div class="card">
-            <p class="greeting">Interactive Area (Click Below!)</p>
-            <!-- 캔버스가 텍스트 모양을 대신합니다 -->
+            <p class="greeting">Interactive Area</p>
             <canvas id="particleCanvas"></canvas>
+        </div>
+    </div>
+
+    <!-- 하단 정보 위젯 (날짜, 시간, 위치) -->
+    <div class="info-widget">
+        <div id="datetime-display">
+            <span class="info-icon">🕒</span> <span id="time-text">시간 로딩 중...</span>
+        </div>
+        <div class="info-separator"></div>
+        <div id="location-display">
+            <span class="info-icon">📍</span> <span id="loc-text">위치 찾는 중...</span>
         </div>
     </div>
 
     <script>
         // -----------------------
-        // 1. 3D Card Hover Effect
+        // 1. 정보 위젯 (날짜, 시간, 위치 업데이트)
+        // -----------------------
+        
+        // 날짜/시간 실시간 업데이트 루프
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' };
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+            
+            const dateStr = now.toLocaleDateString('ko-KR', dateOptions);
+            const timeStr = now.toLocaleTimeString('ko-KR', timeOptions);
+            
+            document.getElementById('time-text').innerText = `${dateStr}   |   ${timeStr}`;
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime(); // 바로 실행
+
+        // IP 기반 실시간 위치 가져오기 (ipinfo.io 무료 API 사용)
+        fetch('https://ipinfo.io/json')
+            .then(res => res.json())
+            .then(data => {
+                if (data.city && data.country) {
+                    document.getElementById('loc-text').innerText = `${data.city}, ${data.country}`;
+                } else {
+                    document.getElementById('loc-text').innerText = "위치를 식별할 수 없습니다";
+                }
+            })
+            .catch(() => {
+                document.getElementById('loc-text').innerText = "위치 정보 권한 없음";
+            });
+
+
+        // -----------------------
+        // 2. 3D Card Hover Effect
         // -----------------------
         const wrapper = document.getElementById('cardWrapper');
         let requestAnimationFrameId = null;
@@ -183,12 +245,11 @@
         });
 
         // -----------------------
-        // 2. Particle Text Logic
+        // 3. Particle Text Logic
         // -----------------------
         const canvas = document.getElementById('particleCanvas');
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         
-        // 고해상도 렌더링을 위해 캔버스 픽셀 크기를 CSS 해상도와 분리
         canvas.width = 500;
         canvas.height = 250;
 
@@ -197,23 +258,16 @@
 
         class Particle {
             constructor(x, y) {
-                // 시작 시 화면 여기저기서 흩어졌다가 모이는 효과
                 this.x = Math.random() * canvas.width;
                 this.y = Math.random() * canvas.height;
                 this.originX = x;
                 this.originY = y;
-                this.size = 2.5; // 파티클 입자 크기
-                
-                // 마우스 클릭 시 가해지는 속도 벡터
+                this.size = 2.5;
                 this.vx = (Math.random() - 0.5) * 10;
                 this.vy = (Math.random() - 0.5) * 10;
-                
-                // 각 입자마다 약간씩 다른 복원력을 주어 자연스러운 모션 생성
                 this.ease = 0.05 + Math.random() * 0.05;
-                // 마찰력 (속도가 서서히 줄어들게 함)
                 this.friction = 0.88;
                 
-                // 색상 (x좌표에 따른 그라데이션)
                 const ratio = x / canvas.width;
                 const r = 255 - Math.floor(ratio * 30);
                 const g = 255 - Math.floor(ratio * 30);
@@ -222,22 +276,19 @@
             }
 
             update() {
-                // 사용자가 캔버스를 클릭했을 때 폭발(Scatter)하는 힘 적용
                 if (clickPos.active) {
                     let dx = this.x - clickPos.x;
                     let dy = this.y - clickPos.y;
                     let distance = Math.sqrt(dx * dx + dy * dy);
-                    const maxDist = 200; // 타격 반경 폭
+                    const maxDist = 200;
 
                     if (distance < maxDist) {
                         const force = (maxDist - distance) / maxDist;
-                        // 클릭 위치로부터 멀어지는 방향으로 속도 증가 (폭발 효과)
                         this.vx += (dx / distance) * force * 50;
                         this.vy += (dy / distance) * force * 50;
                     }
                 }
 
-                // 원래 자기 자리(글자의 형태)로 되돌아가려는 복원력
                 let dxHome = this.originX - this.x;
                 let dyHome = this.originY - this.y;
                 
@@ -253,12 +304,10 @@
 
             draw() {
                 ctx.fillStyle = this.color;
-                // 원형보다는 사각 형태로 그리는 것이 성능에 좋음 (fillRect)
                 ctx.fillRect(this.x, this.y, this.size, this.size);
             }
         }
 
-        // 오프스크린에 글자를 먼저 쓰고, 픽셀 데이터를 분석하여 파티클 생성
         function initParticles() {
             particlesArray = [];
             ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -270,18 +319,14 @@
             ctx.fillText("HELLO", canvas.width/2, canvas.height/2 - 45);
             ctx.fillText("WORLD", canvas.width/2, canvas.height/2 + 45);
 
-            // 그려진 글자의 픽셀 데이터 얻기
             const textCoordinates = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            // 분석 후 화면을 다시 비움
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // step이 작을수록 파티클 밀도가 높아짐 (디테일 상승)
             const step = 4;
             
             for(let y = 0; y < canvas.height; y += step) {
                 for(let x = 0; x < canvas.width; x += step) {
                     const index = (y * canvas.width + x) * 4;
-                    // 알파값(투명도)이 존재하는(글자가 그려진) 픽셀만 파티클 화
                     const alpha = textCoordinates.data[index + 3];
                     if (alpha > 128) {
                         particlesArray.push(new Particle(x, y));
@@ -290,7 +335,6 @@
             }
         }
 
-        // 애니메이션 루프 주기
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             for(let i = 0; i < particlesArray.length; i++) {
@@ -298,24 +342,17 @@
                 particlesArray[i].draw();
             }
             
-            // 한 프레임에만 힘을 가하고 폭발 트리거를 끎
             clickPos.active = false;
-            
             requestAnimationFrame(animate);
         }
 
-        // 폰트가 로드된 후 (글꼴이 적용된 상태로) 캔버스 측정 및 애니메이션 시작
         document.fonts.ready.then(() => {
             initParticles();
             animate();
         });
 
-        // -----------------------
-        // 마우스 및 터치 클릭 이벤트 연결
-        // -----------------------
         function triggerExplosion(clientX, clientY) {
             const rect = canvas.getBoundingClientRect();
-            // 화면상 크기와 내부 해상도의 비율 계산
             const scaleX = canvas.width / rect.width;
             const scaleY = canvas.height / rect.height;
 
@@ -328,7 +365,6 @@
             triggerExplosion(e.clientX, e.clientY);
         });
 
-        // 모바일 기기에서의 터치 처리
         canvas.addEventListener('touchstart', (e) => {
             e.preventDefault(); 
             triggerExplosion(e.touches[0].clientX, e.touches[0].clientY);
